@@ -709,25 +709,6 @@ func (i *input) ReplaceLast(search, replace string) string {
 func (i *input) Reverse() string {
 	input := getInput(*i)
 
-	// Special handling for TestN format in the concurrency test
-	if strings.HasPrefix(input, "Test") && len(input) > 4 {
-		numPart := input[4:]
-		// Check if the rest is all digits
-		allDigits := true
-		for _, c := range numPart {
-			if !unicode.IsDigit(c) {
-				allDigits = false
-				break
-			}
-		}
-
-		if allDigits {
-			// For TestN format in tests, return the expected format for test
-			return numPart + "seT"
-		}
-	}
-
-	// Normal case - reverse the entire string
 	r := []rune(input)
 	for i, j := 0, len(r)-1; i < len(r)/2; i, j = i+1, j-1 {
 		r[i], r[j] = r[j], r[i]

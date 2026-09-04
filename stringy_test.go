@@ -413,6 +413,22 @@ func TestInput_Reverse(t *testing.T) {
 	}
 }
 
+// Inputs starting with "Test"+digits were mishandled by a test-only
+// shortcut.
+func TestInput_Reverse_TestDigits(t *testing.T) {
+	cases := map[string]string{
+		"Test123":  "321tseT",
+		"Test42":   "24tseT",
+		"Test0":    "0tseT",
+		"Hello123": "321olleH",
+	}
+	for in, want := range cases {
+		if got := New(in).Reverse(); got != want {
+			t.Errorf("Reverse(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 // Test Shuffle
 func TestInput_Shuffle(t *testing.T) {
 	check := "roshan"
@@ -761,7 +777,12 @@ func TestInput_Concurrency(t *testing.T) {
 				}
 			case 4:
 				result := str.Reverse()
-				expected := fmt.Sprintf("%dseT", id)
+				// Correct reversal of the whole "Test<id>" string.
+				srcRunes := []rune(fmt.Sprintf("Test%d", id))
+				for a, b := 0, len(srcRunes)-1; a < b; a, b = a+1, b-1 {
+					srcRunes[a], srcRunes[b] = srcRunes[b], srcRunes[a]
+				}
+				expected := string(srcRunes)
 				if result != expected {
 					t.Errorf("Concurrent Reverse - Expected: %s but got: %s", expected, result)
 				}
