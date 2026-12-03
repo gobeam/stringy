@@ -952,6 +952,10 @@ func (i *input) Surround(with string) string {
  */
 func (i *input) Tease(length int, indicator string) string {
 	input := getInput(*i)
+	if length < 0 {
+		i.err = errors.New("length cannot be negative")
+		return ""
+	}
 	if input == "" || len(input) < length {
 		return input
 	}
@@ -1089,7 +1093,9 @@ func (i *input) TruncateWords(count int, suffix string) StringManipulation {
 	input := getInput(*i)
 	words := strings.Fields(input)
 
-	if len(words) <= count {
+	// A negative count would panic on the slice below; as documented, return
+	// the input string unchanged.
+	if count < 0 || len(words) <= count {
 		i.Result = input
 		return i
 	}

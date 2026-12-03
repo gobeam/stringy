@@ -1641,3 +1641,25 @@ func TestInput_ReplaceAll(t *testing.T) {
 		})
 	}
 }
+
+// Test Tease with negative length does not panic
+func TestInput_TeaseNegativeLength(t *testing.T) {
+	sm := New("hello world")
+	if got := sm.Tease(-1, "..."); got != "" {
+		t.Errorf("Expected empty string but got: %q", got)
+	}
+	if sm.Error() == nil {
+		t.Errorf("Expected error for negative length but got nil")
+	}
+}
+
+// Test TruncateWords with negative count does not panic
+func TestInput_TruncateWordsNegativeCount(t *testing.T) {
+	sm := New("hello world").TruncateWords(-1, "...")
+	if got := sm.Get(); got != "hello world" {
+		t.Errorf("Expected input unchanged but got: %q", got)
+	}
+	if sm.Error() != nil {
+		t.Errorf("Expected no error but got: %v", sm.Error())
+	}
+}
