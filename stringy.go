@@ -92,8 +92,9 @@ func (i *input) Acronym() StringManipulation {
 	acronym.Grow(len(words))
 
 	for _, word := range words {
-		if len(word) > 0 {
-			acronym.WriteByte(word[0])
+		for _, r := range word {
+			acronym.WriteRune(r)
+			break
 		}
 	}
 
@@ -349,11 +350,12 @@ func (i *input) First(length int) string {
 		i.err = errors.New("length cannot be negative")
 		return ""
 	}
-	if len(input) < length {
+	runes := []rune(input)
+	if len(runes) < length {
 		i.err = errors.New(LengthError)
 		return ""
 	}
-	return input[0:length]
+	return string(runes[0:length])
 }
 
 /*
@@ -404,13 +406,14 @@ func (i *input) Last(length int) string {
 		i.err = errors.New("length cannot be negative")
 		return ""
 	}
-	inputLen := len(input)
+	runes := []rune(input)
+	inputLen := len(runes)
 	if inputLen < length {
 		i.err = errors.New(LengthError)
 		return ""
 	}
 	start := inputLen - length
-	return input[start:inputLen]
+	return string(runes[start:inputLen])
 }
 
 /*
@@ -974,7 +977,8 @@ func (i *input) Title() string {
 	wordArray := strings.Split(input, " ")
 	for i, word := range wordArray {
 		if len(word) > 0 {
-			wordArray[i] = strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
+			runes := []rune(word)
+			wordArray[i] = string(unicode.ToUpper(runes[0])) + strings.ToLower(string(runes[1:]))
 		}
 	}
 	return strings.Join(wordArray, " ")

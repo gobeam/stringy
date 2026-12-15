@@ -1641,3 +1641,18 @@ func TestInput_ReplaceAll(t *testing.T) {
 		})
 	}
 }
+
+func TestInput_UnicodeAcronymFirstLastTitle(t *testing.T) {
+	if got := New("Éclair Test").Acronym().Get(); got != "ÉT" {
+		t.Errorf("Acronym = %q, want %q", got, "ÉT")
+	}
+	if got := New("héllo").First(2); got != "hé" {
+		t.Errorf("First(2) = %q, want %q", got, "hé")
+	}
+	if got := New("héllo").Last(4); got != "éllo" {
+		t.Errorf("Last(4) = %q, want %q", got, "éllo")
+	}
+	if got := New("éclair TEST").Title(); got != "Éclair Test" {
+		t.Errorf("Title = %q, want %q", got, "Éclair Test")
+	}
+}
